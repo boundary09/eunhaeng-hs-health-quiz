@@ -642,12 +642,21 @@
 
     async function initCloudDatabase() {
       try {
-        if (typeof __firebase_config !== "undefined" && __firebase_config) {
-          const firebaseConfig = JSON.parse(__firebase_config);
-          const app = initializeApp(firebaseConfig);
-          auth = getAuth(app);
-          db = getFirestore(app);
+        const firebaseConfig = {
+          apiKey: "AIzaSyC97FPR3UBF-Tmz86_jT3I6gBNmKcuqjBE",
+          authDomain: "eunhaeng-health-quiz.firebaseapp.com",
+          projectId: "eunhaeng-health-quiz",
+          storageBucket: "eunhaeng-health-quiz.firebasestorage.app",
+          messagingSenderId: "544589045867",
+          appId: "1:544589045867:web:e1a5693521257a4bfa512e",
+          measurementId: "G-Q8JPB3MSSL"
+        };
 
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        try {
           if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
             const cred = await signInWithCustomToken(auth, __initial_auth_token);
             currentUser = cred.user;
@@ -655,8 +664,10 @@
             const cred = await signInAnonymously(auth);
             currentUser = cred.user;
           }
-          isCloudReady = Boolean(currentUser && db);
+        } catch (authErr) {
+          console.warn("익명 로그인 생략(Firestore 규칙에 따라 동작):", authErr);
         }
+        isCloudReady = Boolean(db);
       } catch (err) {
         console.warn("클라우드 DB 연결 생략(로컬 모드로 전환):", err);
         isCloudReady = false;
