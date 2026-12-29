@@ -1,0 +1,1387 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>은행고등학교 건강 상식 퀴즈</title>
+  <!-- 엑셀(.xlsx) 내보내기용 SheetJS -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #0ea5e9;
+      --primary-dark: #0284c7;
+      --primary-light: #e0f2fe;
+      --mint: #10b981;
+      --mint-light: #d1fae5;
+      --amber: #f59e0b;
+      --amber-light: #fef3c7;
+      --danger: #ef4444;
+      --danger-light: #fee2e2;
+      --card: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(14, 165, 233, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #e0f2fe 0%, #f0fdf4 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      line-height: 1.6;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      overflow: hidden;
+      transition: max-width 0.25s ease;
+    }
+
+    .header {
+      background: linear-gradient(120deg, #0284c7, #0d9488);
+      color: white;
+      padding: 20px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .admin-toggle-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .admin-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .content {
+      padding: 30px 26px;
+    }
+
+    /* 시작 화면 */
+    .intro-box {
+      text-align: center;
+    }
+
+    .intro-icon {
+      font-size: 3.2rem;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .intro-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .intro-desc {
+      color: var(--text-sub);
+      font-size: 0.98rem;
+      max-width: 560px;
+      margin: 0 auto 22px;
+      word-break: keep-all;
+    }
+
+    .info-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .info-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .info-card .emoji {
+      font-size: 1.45rem;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .info-card .label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .info-card .sub {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+    }
+
+    .participant-form {
+      max-width: 560px;
+      margin: 0 auto 22px;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.4fr;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 6px;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      font-size: 0.98rem;
+      color: var(--text-main);
+      background: #fff;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .text-input:focus, .select-input:focus {
+      border-color: var(--primary);
+    }
+
+    /* 버튼 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 15px 22px;
+      font-size: 1.04rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      color: white;
+      box-shadow: 0 6px 16px rgba(2, 132, 199, 0.26);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.34);
+    }
+
+    .btn-next {
+      background: var(--text-main);
+      color: white;
+      margin-top: 16px;
+    }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    .btn-mint {
+      background: var(--mint);
+      color: white;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    /* 퀴즈 화면 */
+    .progress-wrap {
+      margin-bottom: 18px;
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--text-sub);
+    }
+
+    .live-pill.score {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+    }
+
+    .live-pill.timer {
+      background: var(--amber-light);
+      color: #b45309;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #10b981);
+      width: 20%;
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .question-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tag-topic {
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .tag-challenge {
+      background: var(--amber-light);
+      color: #b45309;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid #fcd34d;
+    }
+
+    .tag-normal {
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .question-text {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 18px;
+      word-break: keep-all;
+      line-height: 1.48;
+    }
+
+    .options-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .options-list.ox-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 16px 18px;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      word-break: keep-all;
+      min-height: 60px;
+    }
+
+    .ox-grid .option-btn {
+      justify-content: center;
+      padding: 28px 16px;
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #f0f9ff;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: var(--text-sub);
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .option-btn.correct {
+      border-color: var(--mint);
+      background: var(--mint-light);
+      color: #065f46;
+    }
+
+    .option-btn.correct .option-num {
+      background: var(--mint);
+      color: white;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--danger);
+      background: var(--danger-light);
+      color: #991b1b;
+    }
+
+    .option-btn.wrong .option-num {
+      background: var(--danger);
+      color: white;
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 16px;
+      display: none;
+    }
+
+    .feedback-box.show { display: block; }
+    .feedback-box.is-correct { background: #ecfdf5; border: 1px solid #a7f3d0; }
+    .feedback-box.is-wrong { background: #fef2f2; border: 1px solid #fecaca; }
+
+    .feedback-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .is-correct .feedback-title { color: #047857; }
+    .is-wrong .feedback-title { color: #b91c1c; }
+
+    /* 결과 화면 */
+    .result-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .result-badge-icon {
+      font-size: 3.2rem;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .result-rank {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .result-pills {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .result-score-pill {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 1.02rem;
+      font-weight: 800;
+      padding: 6px 16px;
+      border-radius: 999px;
+    }
+
+    .result-time-pill {
+      display: inline-block;
+      background: var(--amber-light);
+      color: #b45309;
+      font-size: 1.02rem;
+      font-weight: 800;
+      padding: 6px 16px;
+      border-radius: 999px;
+    }
+
+    .review-section {
+      margin-top: 18px;
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .review-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .review-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .review-item {
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .review-item.wrong-item {
+      background: #fff5f5;
+      border-color: #fed7d7;
+    }
+
+    .review-q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 5px;
+      font-weight: 700;
+    }
+
+    .status-pill {
+      font-size: 0.76rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .status-pill.ok { background: var(--mint-light); color: #065f46; }
+    .status-pill.no { background: var(--danger-light); color: #991b1b; }
+
+    /* 관리자 화면 */
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 16px 0 18px;
+    }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 10px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-sub);
+      margin-top: 2px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 16px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--text-sub);
+      position: sticky;
+      top: 0;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .admin-actions .btn {
+      flex: 1;
+      min-width: 140px;
+      padding: 13px 16px;
+      font-size: 0.95rem;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-top: 8px;
+      min-height: 20px;
+    }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .hidden { display: none !important; }
+
+    /* 태블릿(패드) 가로 화면 최적화 */
+    @media (orientation: landscape) and (min-width: 768px) {
+      .container {
+        max-width: 1020px;
+      }
+      .content {
+        padding: 24px 32px;
+      }
+      .options-list:not(.ox-grid) {
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .review-list {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .question-text {
+        font-size: 1.32rem;
+      }
+    }
+
+    /* 모바일 세로 화면 */
+    @media (max-width: 600px) {
+      .content { padding: 22px 16px; }
+      .header { padding: 16px 18px; }
+      .header-title { font-size: 1.05rem; }
+      .info-cards { grid-template-columns: 1fr; gap: 8px; }
+      .participant-form { grid-template-columns: 1fr 1fr; }
+      .participant-form .form-group.name-group { grid-column: span 2; }
+      .admin-stats { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-title">
+        <span>🩺</span>
+        <span>은행고등학교 건강 상식 퀴즈</span>
+      </div>
+      <button id="admin-open-btn" class="admin-toggle-btn" type="button">관리자 모드</button>
+    </header>
+
+    <main class="content">
+      <!-- 1. 시작 화면 -->
+      <section id="start-screen" class="intro-box">
+        <div class="intro-icon">🏥</div>
+        <h1 class="intro-title">알아두면 쓸모 있는 일상 건강 퀴즈!</h1>
+        <p class="intro-desc">
+          수면, 스마트폰 자세, 에너지음료, 감염병 예방, 기본 응급처치까지!<br />
+          꼭 알아야 할 실생활 건강 상식 <strong>5문제</strong>가 매번 랜덤으로 출제됩니다.
+        </p>
+
+        <div class="info-cards">
+          <div class="info-card">
+            <span class="emoji">🎲</span>
+            <div class="label">랜덤 5문제</div>
+            <div class="sub">매번 새로운 문제 조합</div>
+          </div>
+          <div class="info-card">
+            <span class="emoji">🔥</span>
+            <div class="label">도전 1문제 포함</div>
+            <div class="sub">5문제 중 1문제는 심화!</div>
+          </div>
+          <div class="info-card">
+            <span class="emoji">⏱️</span>
+            <div class="label">풀이 시간 측정</div>
+            <div class="sub">정답 수와 시간 기록</div>
+          </div>
+        </div>
+
+        <div class="participant-form">
+          <div class="form-group">
+            <label for="player-grade">학년</label>
+            <select id="player-grade" class="select-input">
+              <option value="1학년">1학년</option>
+              <option value="2학년">2학년</option>
+              <option value="3학년">3학년</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="player-class">반</label>
+            <select id="player-class" class="select-input"></select>
+          </div>
+          <div class="form-group name-group">
+            <label for="player-name">이름 (비워두면 익명)</label>
+            <input id="player-name" class="text-input" type="text" maxlength="20" placeholder="예: 김민수" />
+          </div>
+        </div>
+
+        <button id="start-btn" class="btn btn-primary" type="button">
+          <span>🚀 랜덤 5문제 퀴즈 시작하기</span>
+        </button>
+      </section>
+
+      <!-- 2. 퀴즈 진행 화면 -->
+      <section id="quiz-screen" class="hidden">
+        <div class="progress-wrap">
+          <div class="progress-top">
+            <span id="player-badge" class="live-pill">1학년 1반 · 익명</span>
+            <span id="progress-text" class="live-pill">문제 1 / 5</span>
+            <span id="score-live" class="live-pill score">맞힌 개수: 0 / 5</span>
+            <span id="timer-live" class="live-pill timer">⏱️ 00:00</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div id="progress-bar" class="progress-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="question-meta">
+          <span id="q-topic" class="tag-topic">주제</span>
+          <span id="q-level" class="tag-normal">기본</span>
+        </div>
+
+        <h2 id="question-text" class="question-text"></h2>
+        <div id="options-list" class="options-list"></div>
+
+        <div id="feedback-box" class="feedback-box">
+          <div id="feedback-title" class="feedback-title"></div>
+          <div id="feedback-desc" class="feedback-desc"></div>
+        </div>
+
+        <button id="next-btn" class="btn btn-next hidden" type="button">다음 문제로</button>
+      </section>
+
+      <!-- 3. 결과 화면 -->
+      <section id="result-screen" class="hidden">
+        <div class="result-header">
+          <span id="result-icon" class="result-badge-icon">🎉</span>
+          <h2 id="result-rank" class="result-rank">퀴즈 완료!</h2>
+          <p id="result-player" style="color:var(--text-sub); font-weight:700; margin-bottom:8px;"></p>
+          <div class="result-pills">
+            <span id="result-score" class="result-score-pill">정답 0 / 5개</span>
+            <span id="result-time" class="result-time-pill">⏱️ 소요 시간: 0초</span>
+          </div>
+          <p id="result-comment" style="color:var(--text-sub); font-size:0.95rem;"></p>
+        </div>
+
+        <div class="review-section">
+          <div class="review-title">📋 문제별 결과 및 해설</div>
+          <div id="review-list" class="review-list"></div>
+        </div>
+
+        <button id="restart-btn" class="btn btn-primary" type="button">🔄 새로운 5문제로 다시 도전하기</button>
+      </section>
+
+      <!-- 4. 관리자 로그인 화면 -->
+      <section id="admin-login-screen" class="hidden">
+        <h2 class="intro-title" style="text-align:center;">🔐 관리자 모드</h2>
+        <p class="intro-desc" style="text-align:center;">참여자 통계와 기록을 확인하려면 비밀번호를 입력하세요.</p>
+        <div style="max-width:360px; margin:0 auto 18px;">
+          <label for="admin-pw-input" style="display:block; font-size:0.86rem; font-weight:700; color:var(--text-sub); margin-bottom:6px;">비밀번호</label>
+          <input id="admin-pw-input" class="text-input" type="password" placeholder="비밀번호 입력" />
+          <div id="admin-error" class="error-msg"></div>
+        </div>
+        <div class="admin-actions" style="max-width:360px; margin:0 auto;">
+          <button id="admin-login-btn" class="btn btn-primary" type="button">로그인</button>
+          <button id="admin-cancel-btn" class="btn btn-secondary" type="button">돌아가기</button>
+        </div>
+      </section>
+
+      <!-- 5. 관리자 대시보드 -->
+      <section id="admin-dashboard-screen" class="hidden">
+        <h2 class="intro-title" style="font-size:1.35rem; margin-bottom:4px;">📊 은행고등학교 참여자 기록 대시보드</h2>
+        <p id="sync-status" style="font-size:0.84rem; color:var(--text-sub);"></p>
+
+        <div class="admin-stats">
+          <div class="stat-card">
+            <div id="stat-total" class="stat-value">0명</div>
+            <div class="stat-label">총 참여자</div>
+          </div>
+          <div class="stat-card">
+            <div id="stat-avg" class="stat-value">0.0개</div>
+            <div class="stat-label">평균 정답 수</div>
+          </div>
+          <div class="stat-card">
+            <div id="stat-perfect" class="stat-value">0명</div>
+            <div class="stat-label">만점자 (5/5)</div>
+          </div>
+          <div class="stat-card">
+            <div id="stat-time" class="stat-value">0초</div>
+            <div class="stat-label">평균 소요 시간</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>번호</th>
+                <th>학년</th>
+                <th>반</th>
+                <th>이름</th>
+                <th>맞힌 개수</th>
+                <th>소요 시간</th>
+                <th>제출 시간</th>
+              </tr>
+            </thead>
+            <tbody id="admin-table-body">
+              <tr><td colspan="7" style="text-align:center; color:#64748b;">기록을 불러오는 중...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="admin-actions">
+          <button id="admin-export-btn" class="btn btn-mint" type="button">📥 엑셀 파일로 저장</button>
+          <button id="admin-refresh-btn" class="btn btn-primary" type="button">🔄 새로고침</button>
+          <button id="admin-reset-open-btn" class="btn btn-danger" type="button">🗑️ 기록 초기화</button>
+          <button id="admin-back-btn" class="btn btn-secondary" type="button">퀴즈로 돌아가기</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 기록 초기화 비밀번호 확인 모달 -->
+  <div id="reset-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h3 style="font-size:1.2rem; font-weight:800; margin-bottom:8px;">⚠️ 모든 기록 초기화</h3>
+      <p style="font-size:0.9rem; color:var(--text-sub); margin-bottom:14px;">
+        저장된 모든 참여자 기록이 삭제되며 되돌릴 수 없습니다.<br />계속하려면 관리자 비밀번호를 입력하세요.
+      </p>
+      <input id="reset-pw-input" class="text-input" type="password" placeholder="비밀번호 입력" />
+      <div id="reset-error" class="error-msg"></div>
+      <div class="admin-actions" style="margin-top:12px;">
+        <button id="reset-confirm-btn" class="btn btn-danger" type="button">초기화 실행</button>
+        <button id="reset-cancel-btn" class="btn btn-secondary" type="button">취소</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      deleteDoc,
+      doc,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    // 모든 기기에서 기록을 한곳에 모으려면 본인 Firebase 프로젝트 설정값으로 교체하세요.
+    const firebaseConfig = {
+      apiKey: "여기에_API_KEY_입력",
+      authDomain: "여기에_PROJECT_ID.firebaseapp.com",
+      projectId: "여기에_PROJECT_ID_입력",
+      storageBucket: "여기에_PROJECT_ID.appspot.com",
+      messagingSenderId: "여기에_SENDER_ID_입력",
+      appId: "여기에_APP_ID_입력"
+    };
+
+    const isFirebaseConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("여기에_");
+    let db = null;
+    if (isFirebaseConfigured) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    }
+
+    const STORAGE_KEY = "eunhaeng_health_quiz_records_v1";
+    const ADMIN_PW = "1018";
+
+    // 1반 ~ 12반 옵션 생성
+    const classSelect = document.getElementById("player-class");
+    for (let i = 1; i <= 12; i++) {
+      const opt = document.createElement("option");
+      opt.value = `${i}반`;
+      opt.textContent = `${i}반`;
+      classSelect.appendChild(opt);
+    }
+
+    const questionBank = [
+      {
+        topic: "수면 건강",
+        level: "normal",
+        type: "mc",
+        question: "청소년의 집중력과 성장을 위해 권장되는 하루 수면 시간은 보통 얼마일까요?",
+        options: ["4~5시간", "6시간 미만", "8~10시간", "12시간 이상"],
+        answer: 2,
+        explanation: "성장기 청소년은 하루 8~10시간 정도의 충분한 수면이 기억력·면역력·감정 조절에 도움이 됩니다."
+      },
+      {
+        topic: "스마트폰 자세",
+        level: "normal",
+        type: "ox",
+        question: "스마트폰을 볼 때 고개를 앞으로 쭉 내미는 자세를 오래 유지해도 목 건강에는 아무런 영향이 없다.",
+        options: ["O", "X"],
+        answer: 1,
+        explanation: "고개를 숙일수록 목뼈에 실리는 부담이 크게 늘어나 거북목이나 목·어깨 통증의 원인이 됩니다."
+      },
+      {
+        topic: "카페인·음료",
+        level: "normal",
+        type: "mc",
+        question: "에너지음료를 과하게 마셨을 때 나타날 수 있는 증상으로 알맞지 않은 것은?",
+        options: ["심장 두근거림", "수면 방해", "불안감·손 떨림", "즉각적인 피로 완전 회복"],
+        answer: 3,
+        explanation: "에너지음료는 잠시 각성 효과를 줄 뿐 피로를 실제로 해결하지 않으며, 과다 섭취 시 두근거림·불면 등을 유발할 수 있습니다."
+      },
+      {
+        topic: "감염병 예방",
+        level: "normal",
+        type: "ox",
+        question: "기침이나 재채기를 할 때는 손바닥 대신 옷소매나 휴지로 입과 코를 가리는 것이 좋다.",
+        options: ["O", "X"],
+        answer: 0,
+        explanation: "손바닥으로 가리면 문손잡이나 물건을 만질 때 바이러스가 쉽게 옮겨갈 수 있어 옷소매 안쪽을 사용하는 것이 바람직합니다."
+      },
+      {
+        topic: "응급처치",
+        level: "normal",
+        type: "mc",
+        question: "운동 중 발목을 접질려 붓기 시작했을 때, 초기 응급처치로 가장 적절한 행동은?",
+        options: ["뜨거운 찜질과 강한 마사지", "안정·냉찜질·압박·다리 올리기", "아파도 참고 계속 달리기", "바로 사우나 들어가기"],
+        answer: 1,
+        explanation: "초기에는 부기와 통증을 줄이기 위해 휴식, 냉찜질, 가벼운 압박, 심장보다 높게 올리기(RICE)가 기본입니다."
+      },
+      {
+        topic: "눈 건강",
+        level: "normal",
+        type: "ox",
+        question: "어두운 방에서 밝은 화면으로 스마트폰을 오래 보는 것은 눈의 피로를 줄이는 데 도움이 된다.",
+        options: ["O", "X"],
+        answer: 1,
+        explanation: "주변이 어둡고 화면만 밝으면 동공이 커진 상태로 강한 빛을 받아 눈의 피로와 건조감이 심해집니다."
+      },
+      {
+        topic: "식습관",
+        level: "normal",
+        type: "mc",
+        question: "수업 중 두뇌 활동과 집중력을 유지하는 데 도움이 되는 아침 식사 습관은?",
+        options: ["매일 거르고 굶기", "탄산음료만 마시기", "탄수화물·단백질을 가볍게 챙겨 먹기", "전날 밤 야식만 먹고 아침은 굶기"],
+        answer: 2,
+        explanation: "아침 식사는 밤새 떨어진 에너지를 보충해 오전 수업 시간의 집중력을 높이는 데 도움이 됩니다."
+      },
+      {
+        topic: "심화 도전",
+        level: "challenge",
+        type: "mc",
+        question: "손 씻기를 할 때 비누 거품을 내어 최소 몇 초 이상 문지르는 것이 감염 예방에 가장 효과적일까요?",
+        options: ["5초", "10초", "30초", "3분"],
+        answer: 2,
+        explanation: "질병관리청 등 보건기관에서는 흐르는 물에 비누로 30초 이상 꼼꼼히 손을 씻을 것을 권장합니다."
+      },
+      {
+        topic: "심화 도전",
+        level: "challenge",
+        type: "ox",
+        question: "코피가 날 때는 피가 목으로 넘어가지 않도록 고개를 뒤로 젖히는 것이 올바른 응급처치다.",
+        options: ["O", "X"],
+        answer: 1,
+        explanation: "고개를 뒤로 젖히면 피가 기도로 넘어가거나 구토를 유발할 수 있습니다. 고개를 약간 앞으로 숙이고 콧방울을 지그시 눌러주는 것이 맞습니다."
+      }
+    ];
+
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let userAnswers = [];
+    let currentPlayer = { grade: "1학년", classRoom: "1반", name: "익명" };
+    let quizStartTime = 0;
+    let timerInterval = null;
+    let cachedRecords = [];
+
+    const screens = {
+      start: document.getElementById("start-screen"),
+      quiz: document.getElementById("quiz-screen"),
+      result: document.getElementById("result-screen"),
+      adminLogin: document.getElementById("admin-login-screen"),
+      adminDashboard: document.getElementById("admin-dashboard-screen")
+    };
+
+    function showScreen(key) {
+      Object.values(screens).forEach((el) => el.classList.add("hidden"));
+      screens[key].classList.remove("hidden");
+    }
+
+    function formatClock(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function formatDurationText(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m > 0 ? `${m}분 ${s}초` : `${s}초`;
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      quizStartTime = Date.now();
+      document.getElementById("timer-live").textContent = "⏱️ 00:00";
+      timerInterval = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - quizStartTime) / 1000);
+        document.getElementById("timer-live").textContent = `⏱️ ${formatClock(elapsed)}`;
+      }, 1000);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickQuestions() {
+      const normals = shuffle(questionBank.filter((q) => q.level === "normal")).slice(0, 4);
+      const challenge = shuffle(questionBank.filter((q) => q.level === "challenge")).slice(0, 1);
+      return shuffle([...normals, ...challenge]);
+    }
+
+    function startQuiz() {
+      currentPlayer = {
+        grade: document.getElementById("player-grade").value,
+        classRoom: document.getElementById("player-class").value,
+        name: document.getElementById("player-name").value.trim() || "익명"
+      };
+      currentQuestions = pickQuestions();
+      currentIndex = 0;
+      score = 0;
+      userAnswers = [];
+      document.getElementById("player-badge").textContent = `${currentPlayer.grade} ${currentPlayer.classRoom} · ${currentPlayer.name}`;
+      showScreen("quiz");
+      startTimer();
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const q = currentQuestions[currentIndex];
+      document.getElementById("progress-text").textContent = `문제 ${currentIndex + 1} / ${currentQuestions.length}`;
+      document.getElementById("score-live").textContent = `맞힌 개수: ${score} / ${currentQuestions.length}`;
+      document.getElementById("progress-bar").style.width = `${((currentIndex + 1) / currentQuestions.length) * 100}%`;
+      document.getElementById("q-topic").textContent = q.topic;
+
+      const levelEl = document.getElementById("q-level");
+      if (q.level === "challenge") {
+        levelEl.textContent = "🔥 심화 도전";
+        levelEl.className = "tag-challenge";
+      } else {
+        levelEl.textContent = "기본";
+        levelEl.className = "tag-normal";
+      }
+
+      document.getElementById("question-text").textContent = q.question;
+      const optionsList = document.getElementById("options-list");
+      optionsList.innerHTML = "";
+      optionsList.className = q.type === "ox" ? "options-list ox-grid" : "options-list";
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        if (q.type === "ox") {
+          btn.textContent = opt;
+        } else {
+          btn.innerHTML = `<span class="option-num">${idx + 1}</span><span>${opt}</span>`;
+        }
+        btn.addEventListener("click", () => handleAnswer(idx));
+        optionsList.appendChild(btn);
+      });
+
+      document.getElementById("feedback-box").className = "feedback-box";
+      document.getElementById("next-btn").classList.add("hidden");
+    }
+
+    function handleAnswer(selectedIdx) {
+      const q = currentQuestions[currentIndex];
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach((b) => (b.disabled = true));
+
+      const isCorrect = selectedIdx === q.answer;
+      if (isCorrect) score++;
+
+      userAnswers.push({
+        question: q.question,
+        correctText: q.options[q.answer],
+        selectedText: q.options[selectedIdx],
+        explanation: q.explanation,
+        isCorrect
+      });
+
+      buttons[selectedIdx].classList.add(isCorrect ? "correct" : "wrong");
+      if (!isCorrect) buttons[q.answer].classList.add("correct");
+
+      document.getElementById("score-live").textContent = `맞힌 개수: ${score} / ${currentQuestions.length}`;
+
+      const feedback = document.getElementById("feedback-box");
+      feedback.className = `feedback-box show ${isCorrect ? "is-correct" : "is-wrong"}`;
+      document.getElementById("feedback-title").textContent = isCorrect ? "⭕ 정답입니다!" : "❌ 아쉽지만 오답이에요.";
+      document.getElementById("feedback-desc").textContent = q.explanation;
+
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.textContent = currentIndex === currentQuestions.length - 1 ? "결과 확인하기" : "다음 문제로";
+      nextBtn.classList.remove("hidden");
+    }
+
+    async function saveRecord(record) {
+      if (db) {
+        try {
+          await addDoc(collection(db, "quiz_records"), {
+            ...record,
+            createdAt: serverTimestamp()
+          });
+          return;
+        } catch (err) {
+          console.error("Firebase 저장 오류:", err);
+        }
+      }
+      const list = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      list.unshift(record);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    async function loadRecords() {
+      if (db) {
+        try {
+          const q = query(collection(db, "quiz_records"), orderBy("createdAt", "desc"));
+          const snap = await getDocs(q);
+          return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        } catch (err) {
+          console.error("Firebase 불러오기 오류:", err);
+        }
+      }
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    }
+
+    async function clearAllRecords() {
+      if (db) {
+        try {
+          const snap = await getDocs(collection(db, "quiz_records"));
+          await Promise.all(snap.docs.map((d) => deleteDoc(doc(db, "quiz_records", d.id))));
+        } catch (err) {
+          console.error("Firebase 삭제 오류:", err);
+        }
+      }
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    async function showResult() {
+      stopTimer();
+      const elapsedSeconds = Math.max(1, Math.floor((Date.now() - quizStartTime) / 1000));
+      const durationText = formatDurationText(elapsedSeconds);
+      const total = currentQuestions.length;
+
+      showScreen("result");
+      document.getElementById("result-player").textContent = `${currentPlayer.grade} ${currentPlayer.classRoom} · ${currentPlayer.name}님`;
+      document.getElementById("result-score").textContent = `정답 ${score} / ${total}개`;
+      document.getElementById("result-time").textContent = `⏱️ 소요 시간: ${durationText}`;
+
+      let icon = "👏", rank = "좋아요! 건강한 습관 실천 중", comment = "틀린 문제 해설을 한 번 더 확인해 보세요.";
+      if (score === 5) {
+        icon = "🏆";
+        rank = "완벽해요! 건강 상식 마스터";
+        comment = "일상 속 건강 상식을 아주 정확하게 알고 있어요!";
+      } else if (score <= 2) {
+        icon = "💪";
+        rank = "조금만 더 알아볼까요?";
+        comment = "해설을 보고 다시 도전하면 훨씬 쉽게 맞힐 수 있어요.";
+      }
+
+      document.getElementById("result-icon").textContent = icon;
+      document.getElementById("result-rank").textContent = rank;
+      document.getElementById("result-comment").textContent = comment;
+
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+      userAnswers.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = `review-item ${item.isCorrect ? "" : "wrong-item"}`;
+        div.innerHTML = `
+          <div class="review-q-head">
+            <span>Q${idx + 1}</span>
+            <span class="status-pill ${item.isCorrect ? "ok" : "no"}">${item.isCorrect ? "정답" : "오답"}</span>
+          </div>
+          <div style="font-weight:700; margin-bottom:4px;">${item.question}</div>
+          <div style="font-size:0.84rem; color:#475569;">내 답: ${item.selectedText} / 정답: <strong>${item.correctText}</strong></div>
+          <div style="font-size:0.84rem; color:#334155; margin-top:3px;">${item.explanation}</div>
+        `;
+        reviewList.appendChild(div);
+      });
+
+      await saveRecord({
+        grade: currentPlayer.grade,
+        classRoom: currentPlayer.classRoom,
+        name: currentPlayer.name,
+        score,
+        total,
+        durationSeconds: elapsedSeconds,
+        durationText,
+        createdAtText: new Date().toLocaleString("ko-KR")
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function renderAdminDashboard() {
+      document.getElementById("sync-status").textContent = db
+        ? "클라우드(Firebase) 실시간 연동 중 · 모든 기기 기록 표시"
+        : "로컬 모드(현재 기기 저장) · firebaseConfig 입력 시 모든 기기 연동";
+
+      cachedRecords = await loadRecords();
+      const totalCount = cachedRecords.length;
+      const avg = totalCount ? (cachedRecords.reduce((s, r) => s + Number(r.score || 0), 0) / totalCount).toFixed(1) : "0.0";
+      const perfect = cachedRecords.filter((r) => Number(r.score) === Number(r.total || 5)).length;
+      const avgSec = totalCount
+        ? Math.round(cachedRecords.reduce((s, r) => s + Number(r.durationSeconds || 0), 0) / totalCount)
+        : 0;
+
+      document.getElementById("stat-total").textContent = `${totalCount}명`;
+      document.getElementById("stat-avg").textContent = `${avg}개`;
+      document.getElementById("stat-perfect").textContent = `${perfect}명`;
+      document.getElementById("stat-time").textContent = formatDurationText(avgSec);
+
+      const tbody = document.getElementById("admin-table-body");
+      if (!totalCount) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#64748b;">아직 제출된 기록이 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = cachedRecords.map((r, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(r.grade || "-")}</td>
+          <td>${escapeHtml(r.classRoom || "-")}</td>
+          <td>${escapeHtml(r.name || "익명")}</td>
+          <td><strong>${r.score} / ${r.total || 5}</strong></td>
+          <td>${escapeHtml(r.durationText || formatDurationText(r.durationSeconds || 0))}</td>
+          <td>${escapeHtml(r.createdAtText || "-")}</td>
+        </tr>
+      `).join("");
+    }
+
+    function exportToExcel() {
+      if (!cachedRecords.length) {
+        alert("저장할 기록이 없습니다.");
+        return;
+      }
+      const dateStr = new Date().toISOString().slice(0, 10);
+      const rows = cachedRecords.map((r, i) => ({
+        "번호": i + 1,
+        "학년": r.grade || "-",
+        "반": r.classRoom || "-",
+        "이름": r.name || "익명",
+        "맞힌 개수": r.score,
+        "만점": r.total || 5,
+        "소요 시간": r.durationText || formatDurationText(r.durationSeconds || 0),
+        "제출 시간": r.createdAtText || "-"
+      }));
+
+      if (window.XLSX) {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "건강퀴즈기록");
+        XLSX.writeFile(wb, `은행고등학교_건강퀴즈_기록_${dateStr}.xlsx`);
+      } else {
+        const header = Object.keys(rows[0]).join(",");
+        const body = rows.map((row) => Object.values(row).map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob(["\uFEFF" + header + "\n" + body], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `은행고등학교_건강퀴즈_기록_${dateStr}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    // 이벤트 연결
+    document.getElementById("start-btn").addEventListener("click", startQuiz);
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      stopTimer();
+      showScreen("start");
+    });
+    document.getElementById("next-btn").addEventListener("click", () => {
+      if (currentIndex < currentQuestions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    document.getElementById("admin-open-btn").addEventListener("click", () => {
+      stopTimer();
+      document.getElementById("admin-pw-input").value = "";
+      document.getElementById("admin-error").textContent = "";
+      showScreen("adminLogin");
+    });
+
+    document.getElementById("admin-cancel-btn").addEventListener("click", () => showScreen("start"));
+    document.getElementById("admin-back-btn").addEventListener("click", () => showScreen("start"));
+    document.getElementById("admin-refresh-btn").addEventListener("click", renderAdminDashboard);
+    document.getElementById("admin-export-btn").addEventListener("click", exportToExcel);
+
+    document.getElementById("admin-login-btn").addEventListener("click", async () => {
+      if (document.getElementById("admin-pw-input").value === ADMIN_PW) {
+        showScreen("adminDashboard");
+        await renderAdminDashboard();
+      } else {
+        document.getElementById("admin-error").textContent = "비밀번호가 올바르지 않습니다.";
+      }
+    });
+
+    // 기록 초기화 모달
+    const resetModal = document.getElementById("reset-modal");
+    document.getElementById("admin-reset-open-btn").addEventListener("click", () => {
+      document.getElementById("reset-pw-input").value = "";
+      document.getElementById("reset-error").textContent = "";
+      resetModal.classList.remove("hidden");
+    });
+    document.getElementById("reset-cancel-btn").addEventListener("click", () => {
+      resetModal.classList.add("hidden");
+    });
+    document.getElementById("reset-confirm-btn").addEventListener("click", async () => {
+      if (document.getElementById("reset-pw-input").value !== ADMIN_PW) {
+        document.getElementById("reset-error").textContent = "비밀번호가 올바르지 않습니다.";
+        return;
+      }
+      await clearAllRecords();
+      resetModal.classList.add("hidden");
+      await renderAdminDashboard();
+    });
+  </script>
+</body>
+</html>
