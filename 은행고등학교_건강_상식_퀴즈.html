@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>은행고등학교 건강 상식 퀴즈</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS for Excel (.xlsx) Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- Korean Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.3s ease-out forwards;
+    }
+
+    .break-keep {
+      word-break: keep-all;
+    }
+
+    /* 태블릿/패드 가로 화면(Landscape) 및 데스크톱 최적화 */
+    @media (min-width: 768px) and (orientation: landscape), (min-width: 900px) {
+      body {
+        padding: 16px 24px;
+      }
+      #app-container {
+        max-width: 980px;
+      }
+      #app-header {
+        padding: 14px 28px;
+      }
+      #app-main {
+        padding: 22px 28px;
+      }
+      #start-screen .intro-icon {
+        font-size: 3.25rem;
+        margin-bottom: 6px;
+      }
+      #start-screen .intro-title {
+        font-size: 1.65rem;
+        margin-bottom: 6px;
+      }
+      #start-screen .intro-desc {
+        margin-bottom: 16px;
+      }
+      #start-screen .info-cards-grid {
+        margin-bottom: 16px;
+      }
+      #options-list.options-mc {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      #options-list.options-ox button {
+        padding-top: 22px;
+        padding-bottom: 22px;
+      }
+      #review-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    @media (min-width: 1120px) {
+      #app-container {
+        max-width: 1040px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-sky-100 via-cyan-50 to-emerald-50 text-slate-900 flex flex-col items-center justify-center p-4 sm:p-6">
+
+  <!-- 메인 앱 카드 컨테이너 (태블릿/패드 가로·세로, 모바일, PC 최적화) -->
+  <div id="app-container" class="w-full max-w-3xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl shadow-sky-200/50 border border-white overflow-hidden transition-all duration-300">
+
+    <!-- 상단 헤더 (학년 눈높이 배지 제거, 관리자 모드 버튼 포함) -->
+    <header id="app-header" class="bg-gradient-to-r from-sky-600 via-sky-500 to-teal-500 text-white px-5 py-4 sm:px-8 sm:py-5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+        <span class="text-2xl sm:text-3xl select-none">🩺</span>
+        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight truncate">은행고등학교 건강 상식 퀴즈</h1>
+      </div>
+      <button
+        id="admin-open-btn"
+        type="button"
+        class="shrink-0 bg-white/20 hover:bg-white/30 active:scale-95 text-white border border-white/35 px-3.5 py-2 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer"
+      >
+        관리자 모드
+      </button>
+    </header>
+
+    <main id="app-main" class="p-5 sm:p-8 lg:p-10">
+      <!-- 1. 시작 화면 -->
+      <section id="start-screen" class="text-center animate-fade-up">
+        <div class="intro-icon text-6xl sm:text-7xl mb-3 inline-block animate-float select-none">🏥</div>
+        <h2 class="intro-title text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3 tracking-tight break-keep">
+          알아두면 쓸모 있는 일상 건강 퀴즈!
+        </h2>
+        <p class="intro-desc text-slate-600 text-sm sm:text-base max-w-lg mx-auto mb-6 leading-relaxed break-keep">
+          수면, 스마트폰 자세, 에너지음료, 감염병 예방, 기본 응급처치까지!<br />
+          꼭 알아야 할 실생활 건강 상식 <strong class="text-sky-600">5문제</strong>가 매번 랜덤으로 출제됩니다.
+        </p>
+
+        <div class="info-cards-grid grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
+            <span class="text-2xl block mb-1">🎲</span>
+            <div class="font-bold text-slate-900 text-sm sm:text-base">랜덤 5문제</div>
+            <div id="total-q-badge" class="text-xs text-slate-500 mt-0.5">매번 새로운 문제 조합</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
+            <span class="text-2xl block mb-1">⚖️</span>
+            <div class="font-bold text-slate-900 text-sm sm:text-base">난이도 균형 출제</div>
+            <div class="text-xs text-slate-500 mt-0.5">쉬운 문제 2개 + 어려운 문제 2개 포함</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center">
+            <span class="text-2xl block mb-1">💡</span>
+            <div class="font-bold text-slate-900 text-sm sm:text-base">즉시 해설 확인</div>
+            <div class="text-xs text-slate-500 mt-0.5">OX &amp; 4지선다 퀴즈</div>
+          </div>
+        </div>
+
+        <!-- 참여자 정보 입력 (학년 / 반 / 이름) -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 mb-6 text-left max-w-xl mx-auto">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="participant-grade" class="block text-sm font-bold text-slate-700 mb-1.5">
+                🏫 학년
+              </label>
+              <select
+                id="participant-grade"
+                class="w-full px-3.5 py-3.5 text-sm sm:text-base rounded-xl border-2 border-slate-200 bg-white text-slate-900 font-semibold focus:outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100 transition cursor-pointer"
+              >
+                <option value="1학년">1학년</option>
+                <option value="2학년">2학년</option>
+                <option value="3학년">3학년</option>
+              </select>
+            </div>
+            <div>
+              <label for="participant-class" class="block text-sm font-bold text-slate-700 mb-1.5">
+                🏷️ 반
+              </label>
+              <select
+                id="participant-class"
+                class="w-full px-3.5 py-3.5 text-sm sm:text-base rounded-xl border-2 border-slate-200 bg-white text-slate-900 font-semibold focus:outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100 transition cursor-pointer"
+              >
+                <option value="1반">1반</option>
+                <option value="2반">2반</option>
+                <option value="3반">3반</option>
+                <option value="4반">4반</option>
+                <option value="5반">5반</option>
+                <option value="6반">6반</option>
+                <option value="7반">7반</option>
+                <option value="8반">8반</option>
+                <option value="9반">9반</option>
+                <option value="10반">10반</option>
+                <option value="11반">11반</option>
+                <option value="12반">12반</option>
+              </select>
+            </div>
+            <div>
+              <label for="participant-name" class="block text-sm font-bold text-slate-700 mb-1.5">
+                👤 이름
+              </label>
+              <input
+                id="participant-name"
+                type="text"
+                maxlength="20"
+                autocomplete="off"
+                placeholder="예: 김민수"
+                class="w-full px-3.5 py-3.5 text-sm sm:text-base rounded-xl border-2 border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100 transition"
+              />
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2.5 text-center sm:text-left">
+            ※ 이름을 비워두면 <strong class="text-slate-700">익명</strong>으로 기록됩니다.
+          </p>
+        </div>
+
+        <button
+          id="start-btn"
+          type="button"
+          class="w-full sm:w-auto sm:min-w-[320px] py-4 px-8 rounded-2xl bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 active:scale-[0.99] text-white font-extrabold text-lg shadow-lg shadow-sky-200 transition cursor-pointer"
+        >
+          🚀 랜덤 5문제 퀴즈 시작하기
+        </button>
+      </section>
+
+      <!-- 2. 퀴즈 진행 화면 -->
+      <section id="quiz-screen" class="hidden animate-fade-up">
+        <div class="mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-bold text-slate-600 mb-2">
+            <span id="player-badge" class="bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1 rounded-full">
+              1학년 1반 · 익명
+            </span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="timer-live" class="bg-slate-100 text-slate-800 border border-slate-200 px-3 py-1 rounded-full tabular-nums">
+                ⏱️ 00:00
+              </span>
+              <span id="progress-text" class="bg-slate-100 text-slate-700 px-3 py-1 rounded-full">문제 1 / 5</span>
+              <span id="score-live" class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full">
+                맞힌 개수: 0 / 5
+              </span>
+            </div>
+          </div>
+          <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-sky-500 to-emerald-500 rounded-full transition-all duration-300" style="width: 20%;"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span id="q-topic" class="bg-sky-100 text-sky-800 text-xs sm:text-sm font-bold px-3 py-1 rounded-full">주제</span>
+          <span id="q-level" class="bg-slate-100 text-slate-600 text-xs sm:text-sm font-semibold px-3 py-1 rounded-full">기본</span>
+        </div>
+
+        <h2 id="question-text" class="text-lg sm:text-2xl font-extrabold text-slate-900 leading-snug mb-6 break-keep"></h2>
+
+        <div id="options-list" class="flex flex-col gap-3"></div>
+
+        <div id="feedback-box" class="hidden mt-5 p-4 sm:p-5 rounded-2xl border animate-fade-up">
+          <div id="feedback-title" class="text-base sm:text-lg font-extrabold mb-1.5"></div>
+          <div id="feedback-desc" class="text-sm sm:text-base text-slate-700 leading-relaxed break-keep"></div>
+        </div>
+
+        <button
+          id="next-btn"
+          type="button"
+          class="hidden w-full mt-5 py-4 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg transition cursor-pointer"
+        >
+          다음 문제로
+        </button>
+      </section>
+
+      <!-- 3. 결과 화면 -->
+      <section id="result-screen" class="hidden animate-fade-up">
+        <div class="text-center mb-6">
+          <span id="result-icon" class="text-6xl block mb-2">🎉</span>
+          <h2 id="result-rank" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2 break-keep">퀴즈 완료!</h2>
+          <div class="flex flex-wrap items-center justify-center gap-2.5 mb-2">
+            <div id="result-score" class="inline-flex items-center gap-1.5 bg-sky-100 text-sky-800 border border-sky-200 font-extrabold text-sm sm:text-base px-4 py-1.5 rounded-full">
+              5문제 중 0문제 정답
+            </div>
+            <div id="result-duration" class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-800 border border-emerald-200 font-extrabold text-sm sm:text-base px-4 py-1.5 rounded-full">
+              ⏱️ 총 소요 시간: 0분 0초
+            </div>
+          </div>
+          <p id="result-comment" class="text-slate-600 text-sm sm:text-base break-keep"></p>
+          <p id="save-status-text" class="text-xs text-emerald-600 font-semibold mt-2"></p>
+        </div>
+
+        <div class="border-t border-slate-200 pt-5 mb-6">
+          <h3 class="font-extrabold text-slate-900 text-base sm:text-lg mb-3">📋 문제별 결과 및 해설</h3>
+          <div id="review-list" class="flex flex-col gap-3"></div>
+        </div>
+
+        <button
+          id="restart-btn"
+          type="button"
+          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-lg shadow-sky-200 transition cursor-pointer"
+        >
+          🔄 새로운 5문제로 다시 도전하기
+        </button>
+      </section>
+
+      <!-- 4. 관리자 로그인 화면 (비밀번호 힌트 없음) -->
+      <section id="admin-login-screen" class="hidden animate-fade-up">
+        <div class="text-center max-w-md mx-auto">
+          <div class="text-5xl mb-3">🔐</div>
+          <h2 class="text-2xl font-extrabold text-slate-900 mb-2">관리자 모드</h2>
+          <p class="text-slate-600 text-sm sm:text-base mb-6 break-keep">
+            참여자 통계와 기록을 확인하려면 비밀번호를 입력하세요.
+          </p>
+          <div class="text-left mb-4">
+            <label for="admin-pw-input" class="block text-sm font-bold text-slate-700 mb-1.5">비밀번호</label>
+            <input
+              id="admin-pw-input"
+              type="password"
+              inputmode="numeric"
+              placeholder="비밀번호 입력"
+              class="w-full px-4 py-3.5 text-base rounded-xl border-2 border-slate-200 bg-white text-slate-900 focus:outline-none focus:border-sky-500 focus:ring-4 focus:ring-sky-100 transition"
+            />
+            <p id="admin-error-msg" class="hidden text-sm font-bold text-red-600 mt-2">
+              비밀번호가 올바르지 않습니다.
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <button
+              id="admin-login-submit"
+              type="button"
+              class="flex-1 py-3.5 px-5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-base transition cursor-pointer"
+            >
+              로그인
+            </button>
+            <button
+              id="admin-login-cancel"
+              type="button"
+              class="flex-1 py-3.5 px-5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-base transition cursor-pointer"
+            >
+              돌아가기
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 관리자 대시보드 화면 -->
+      <section id="admin-dashboard-screen" class="hidden animate-fade-up">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">📊 참여자 기록 대시보드</h2>
+            <p id="sync-status-badge" class="text-xs sm:text-sm font-semibold text-slate-500 mt-0.5">
+              데이터 연결 상태 확인 중...
+            </p>
+          </div>
+        </div>
+
+        <!-- 관리자 탭 (참여자 기록 / 문제 추가·삭제) -->
+        <div class="flex gap-2 border-b border-slate-200 pb-3 mb-5">
+          <button
+            id="admin-tab-records-btn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-600 text-white transition cursor-pointer"
+          >
+            📊 참여자 기록
+          </button>
+          <button
+            id="admin-tab-questions-btn"
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer"
+          >
+            📝 문제 추가·삭제 (<span id="admin-q-count-badge">0</span>)
+          </button>
+        </div>
+
+        <!-- 탭 1: 참여자 기록 -->
+        <div id="admin-panel-records">
+          <!-- 통계 카드 -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+            <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 text-center">
+              <div id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-sky-700">0명</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-600 mt-1">총 참여자</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
+              <div id="stat-avg" class="text-2xl sm:text-3xl font-extrabold text-emerald-700">0.0개</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-600 mt-1">평균 정답 수</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-center">
+              <div id="stat-perfect" class="text-2xl sm:text-3xl font-extrabold text-amber-700">0명</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-600 mt-1">만점자 (5/5)</div>
+            </div>
+            <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-center">
+              <div id="stat-avg-time" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">-</div>
+              <div class="text-xs sm:text-sm font-bold text-slate-600 mt-1">평균 소요 시간</div>
+            </div>
+          </div>
+
+          <!-- 점수별 분포 그래프 -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-5">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-800 mb-3">📈 점수별 분포 (0~5점)</h3>
+            <div id="score-distribution" class="flex flex-col gap-2.5"></div>
+          </div>
+
+          <!-- 상세 기록 테이블 -->
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl mb-5">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="py-3 px-3 font-extrabold whitespace-nowrap">번호</th>
+                  <th class="py-3 px-3 font-extrabold whitespace-nowrap">학년</th>
+                  <th class="py-3 px-3 font-extrabold whitespace-nowrap">반</th>
+                  <th class="py-3 px-3 font-extrabold whitespace-nowrap">이름</th>
+                  <th class="py-3 px-3 font-extrabold whitespace-nowrap">정답 수 (점수)</th>
+                  <th class="py-3 px-3 font-extrabold whitespace-nowrap">소요 시간</th>
+                  <th class="py-3 px-3 font-extrabold whitespace-nowrap">제출 시간</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body" class="divide-y divide-slate-200 bg-white">
+                <tr>
+                  <td colspan="7" class="py-6 text-center text-slate-500">기록을 불러오는 중...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 관리자 버튼 모음 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
+            <button
+              id="admin-export-btn"
+              type="button"
+              class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition cursor-pointer"
+            >
+              📥 엑셀 파일로 저장
+            </button>
+            <button
+              id="admin-reset-open-btn"
+              type="button"
+              class="py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition cursor-pointer"
+            >
+              🗑️ 기록 초기화
+            </button>
+            <button
+              id="admin-refresh-btn"
+              type="button"
+              class="py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm transition cursor-pointer"
+            >
+              🔄 새로고침
+            </button>
+          </div>
+        </div>
+
+        <!-- 탭 2: 문제 추가·삭제 실시간 관리 -->
+        <div id="admin-panel-questions" class="hidden">
+          <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-4 sm:p-5 mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">➕ 새 문제 추가</h3>
+              <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2.5 py-1 rounded-full">
+                저장 즉시 퀴즈 출제에 실시간 반영
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+              <div>
+                <label for="new-q-topic" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">주제</label>
+                <input
+                  id="new-q-topic"
+                  type="text"
+                  value="건강 상식"
+                  placeholder="예: 수면 건강, 감염병 예방"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border-2 border-slate-200 bg-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+              <div>
+                <label for="new-q-level" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">난이도</label>
+                <select
+                  id="new-q-level"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border-2 border-slate-200 bg-white font-semibold focus:outline-none focus:border-sky-500 cursor-pointer"
+                >
+                  <option value="normal">기본 (쉬운/일반 문제)</option>
+                  <option value="challenge">심화 도전 (어려운 문제)</option>
+                </select>
+              </div>
+              <div>
+                <label for="new-q-type" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">문제 유형</label>
+                <select
+                  id="new-q-type"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border-2 border-slate-200 bg-white font-semibold focus:outline-none focus:border-sky-500 cursor-pointer"
+                >
+                  <option value="mc">4지선다</option>
+                  <option value="ox">O / X 퀴즈</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="new-q-text" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">질문 내용</label>
+              <input
+                id="new-q-text"
+                type="text"
+                placeholder="출제할 질문을 입력하세요"
+                class="w-full px-3.5 py-2.5 text-sm rounded-xl border-2 border-slate-200 bg-white focus:outline-none focus:border-sky-500"
+              />
+            </div>
+
+            <div id="new-q-mc-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+              <div>
+                <label for="new-q-opt-0" class="block text-xs font-bold text-slate-600 mb-1">보기 1</label>
+                <input id="new-q-opt-0" type="text" placeholder="보기 1 입력" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label for="new-q-opt-1" class="block text-xs font-bold text-slate-600 mb-1">보기 2</label>
+                <input id="new-q-opt-1" type="text" placeholder="보기 2 입력" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label for="new-q-opt-2" class="block text-xs font-bold text-slate-600 mb-1">보기 3</label>
+                <input id="new-q-opt-2" type="text" placeholder="보기 3 입력" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-sky-500" />
+              </div>
+              <div>
+                <label for="new-q-opt-3" class="block text-xs font-bold text-slate-600 mb-1">보기 4</label>
+                <input id="new-q-opt-3" type="text" placeholder="보기 4 입력" class="w-full px-3 py-2 text-sm rounded-xl border border-slate-300 bg-white focus:outline-none focus:border-sky-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+              <div>
+                <label for="new-q-answer" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">정답</label>
+                <select
+                  id="new-q-answer"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border-2 border-slate-200 bg-white font-semibold focus:outline-none focus:border-sky-500 cursor-pointer"
+                >
+                  <option value="0">보기 1</option>
+                  <option value="1">보기 2</option>
+                  <option value="2">보기 3</option>
+                  <option value="3">보기 4</option>
+                </select>
+              </div>
+              <div>
+                <label for="new-q-exp" class="block text-xs sm:text-sm font-bold text-slate-700 mb-1">해설</label>
+                <input
+                  id="new-q-exp"
+                  type="text"
+                  placeholder="정답 해설을 입력하세요"
+                  class="w-full px-3.5 py-2.5 text-sm rounded-xl border-2 border-slate-200 bg-white focus:outline-none focus:border-sky-500"
+                />
+              </div>
+            </div>
+
+            <p id="new-q-error" class="hidden text-xs sm:text-sm font-bold text-red-600 mb-2"></p>
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                id="new-q-add-btn"
+                type="button"
+                class="py-2.5 px-5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm transition cursor-pointer"
+              >
+                ➕ 문제 등록하기
+              </button>
+              <button
+                id="q-restore-default-btn"
+                type="button"
+                class="py-2.5 px-4 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-xs sm:text-sm transition cursor-pointer"
+              >
+                ↩️ 기본 문제로 복원
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-sm sm:text-base font-extrabold text-slate-800">
+              📋 등록된 전체 문제 목록 (<span id="admin-q-list-count">0</span>개)
+            </h3>
+          </div>
+          <div id="admin-question-list" class="flex flex-col gap-2.5 max-h-96 overflow-y-auto pr-1 mb-4"></div>
+        </div>
+
+        <button
+          id="admin-back-btn"
+          type="button"
+          class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition cursor-pointer"
+        >
+          퀴즈로 돌아가기
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <!-- 기록 초기화 비밀번호 확인 모달 -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md p-6 animate-fade-up">
+      <div class="text-center mb-4">
+        <span class="text-4xl block mb-2">⚠️</span>
+        <h3 class="text-xl font-extrabold text-slate-900">기록 초기화 확인</h3>
+        <p class="text-sm text-slate-600 mt-1.5 break-keep">
+          모든 참여자의 기록이 영구적으로 삭제됩니다.<br />
+          계속하려면 관리자 비밀번호를 다시 입력하세요.
+        </p>
+      </div>
+      <div class="mb-4">
+        <label for="reset-pw-input" class="block text-sm font-bold text-slate-700 mb-1.5">비밀번호</label>
+        <input
+          id="reset-pw-input"
+          type="password"
+          inputmode="numeric"
+          placeholder="비밀번호 입력"
+          class="w-full px-4 py-3 text-base rounded-xl border-2 border-slate-200 focus:outline-none focus:border-red-500 focus:ring-4 focus:ring-red-100 transition"
+        />
+        <p id="reset-error-msg" class="hidden text-sm font-bold text-red-600 mt-2">
+          비밀번호가 올바르지 않습니다.
+        </p>
+      </div>
+      <div class="flex gap-2.5">
+        <button
+          id="reset-confirm-btn"
+          type="button"
+          class="flex-1 py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm sm:text-base transition cursor-pointer"
+        >
+          영구 삭제
+        </button>
+        <button
+          id="reset-cancel-btn"
+          type="button"
+          class="flex-1 py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm sm:text-base transition cursor-pointer"
+        >
+          취소
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase 클라우드 연동 및 퀴즈 로직 -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const STORAGE_KEY = "health_quiz_records_v2";
+    const QUESTIONS_STORAGE_KEY = "health_quiz_questions_v1";
+    const ADMIN_PASSWORD = "1018";
+
+    // 환경 변수 자동 감지 (없으면 localStorage 폴백 동작)
+    const appId = typeof __app_id !== "undefined" ? __app_id : "default-health-quiz";
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isCloudReady = false;
+    let unsubscribeAdmin = null;
+    let unsubscribeQuestions = null;
+    let cachedRecords = [];
+
+    async function initCloudDatabase() {
+      try {
+        if (typeof __firebase_config !== "undefined" && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUser = cred.user;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUser = cred.user;
+          }
+          isCloudReady = Boolean(currentUser && db);
+        }
+      } catch (err) {
+        console.warn("클라우드 DB 연결 생략(로컬 모드로 전환):", err);
+        isCloudReady = false;
+      }
+      updateSyncBadge();
+      await initQuestionsRealtimeSync();
+    }
+
+    function getRecordsCollectionRef() {
+      return collection(db, "artifacts", appId, "public", "data", "quiz_records");
+    }
+
+    function getQuestionsDocRef() {
+      return doc(db, "artifacts", appId, "public", "data", "quiz_config", "question_bank");
+    }
+
+    function updateSyncBadge() {
+      const badge = document.getElementById("sync-status-badge");
+      if (!badge) return;
+      if (isCloudReady) {
+        badge.textContent = "🟢 클라우드 실시간 동기화 연결됨 (모든 기기 기록·문제 통합)";
+        badge.className = "text-xs sm:text-sm font-semibold text-emerald-700 mt-0.5";
+      } else {
+        badge.textContent = "🟡 오프라인/로컬 저장 모드 (현재 기기 브라우저 기록·문제 표시)";
+        badge.className = "text-xs sm:text-sm font-semibold text-amber-700 mt-0.5";
+      }
+    }
+
+    // 풍부한 일상 건강 상식 문제 은행 (OX + 4지선다, 기본 12문제 + 심화 도전 7문제 = 총 19문제)
+    const defaultQuestionBank = [
+      {
+        topic: "스마트폰 자세",
+        level: "normal",
+        type: "ox",
+        question: "스마트폰을 볼 때 고개를 앞으로 쭉 내미는 자세를 오래 유지해도 목 건강에는 아무런 영향이 없다.",
+        options: ["O", "X"],
+        answer: 1,
+        explanation: "고개를 숙일수록 목뼈에 실리는 부담이 크게 늘어나 거북목이나 목·어깨 통증의 원인이 됩니다."
+      },
+      {
+        topic: "카페인·음료",
+        level: "normal",
+        type: "mc",
+        question: "에너지음료를 과하게 마셨을 때 나타날 수 있는 증상으로 알맞지 않은 것은?",
+        options: ["심장 두근거림", "수면 방해", "불안감·손 떨림", "즉각적인 피로 완전 회복"],
+        answer: 3,
+        explanation: "에너지음료는 잠시 각성 효과를 줄 뿐 피로를 실제로 해결하지 않으며, 과다 섭취 시 두근거림·불면 등을 유발할 수 있습니다."
+      },
+      {
+        topic: "감염병 예방",
+        level: "normal",
+        type: "ox",
+        question: "기침이나 재채기를 할 때는 손바닥 대신 옷소매나 휴지로 입과 코를 가리는 것이 좋다.",
+        options: ["O", "X"],
+        answer: 0,
+        explanation: "손바닥으로 가리면 문손잡이나 물건을 만질 때 바이러스가 쉽게 옮겨갈 수 있어 옷소매 안쪽을 사용하는 것이 바람직합니다."
+      },
+      {
+        topic: "응급처치",
+        level: "normal",
+        type: "mc",
+        question: "운동 중 발목을 접질려 붓기 시작했을 때, 초기 응급처치로 가장 적절한 행동은?",
+        options: ["뜨거운 찜질과 강한 마사지", "안정·냉찜질·압박·다리 올리기", "아파도 참고 계속 달리기", "바로 사우나 들어가기"],
+        answer: 1,
+        explanation: "초기에는 부기와 통증을 줄이기 위해 휴식, 냉찜질, 가벼운 압박, 심장보다 높게 올리기(RICE)가 기본입니다."
+      },
+      {
+        topic: "눈 건강",
+        level: "normal",
+        type: "ox",
+        question: "어두운 방에서 밝은 화면으로 스마트폰을 오래 보는 것은 눈의 피로를 줄이는 데 도움이 된다.",
+        options: ["O", "X"],
+        answer: 1,
+        explanation: "주변이 어둡고 화면만 밝으면 동공이 커진 상태로 강한 빛을 받아 눈의 피로와 건조감이 심해집니다."
+      },
+      {
+        topic: "식습관",
+        level: "normal",
+        type: "mc",
+        question: "수업 중 두뇌 활동과 집중력을 유지하는 데 도움이 되는 아침 식사 습관은?",
+        options: ["매일 거르고 굶기", "탄산음료만 마시기", "탄수화물·단백질을 가볍게 챙겨 먹기", "전날 밤 야식만 먹고 아침은 굶기"],
+        answer: 2,
+        explanation: "아침 식사는 밤새 떨어진 에너지를 보충해 오전 수업 시간의 집중력을 높이는 데 도움이 됩니다."
+      },
+      {
+        topic: "수분 섭취",
+        level: "normal",
+        type: "ox",
+        question: "목이 마를 때마다 물 대신 이온음료나 탄산음료를 마시는 것이 가장 건강한 수분 보충 방법이다.",
+        options: ["O", "X"],
+        answer: 1,
+        explanation: "이온음료나 탄산음료에는 당분이 많으므로 일상적인 수분 보충은 맹물로 하는 것이 가장 좋습니다."
+      },
+      {
+        topic: "수면 건강",
+        level: "normal",
+        type: "mc",
+        question: "잠들기 1시간 전 스마트폰 화면을 끄는 것이 숙면에 도움이 되는 이유는 무엇일까요?",
+        options: ["화면 빛이 멜라토닌 분비를 방해할 수 있어서", "스마트폰 배터리를 아끼기 위해서", "방 온도가 갑자기 올라가기 때문에", "꿈을 전혀 안 꾸게 만들기 위해서"],
+        answer: 0,
+        explanation: "스마트폰 화면에서 나오는 빛은 수면 유도 호르몬인 멜라토닌 분비를 억제해 잠들기 어렵게 만들 수 있습니다."
+      },
+      {
+        topic: "구강 건강",
+        level: "normal",
+        type: "ox",
+        question: "단 음식을 먹은 뒤에는 양치질을 하는 것이 충치 예방에 도움이 된다.",
+        options: ["O", "X"],
+        answer: 0,
+        explanation: "음식물 찌꺼기와 당분은 입속 세균에 의해 산을 만들어 충치를 유발하므로 양치질로 깨끗이 닦아내는 것이 좋습니다."
+      },
+      {
+        topic: "운동·스트레칭",
+        level: "normal",
+        type: "mc",
+        question: "교실에서 오래 앉아 공부한 뒤 쉬는 시간에 하기 좋은 가벼운 건강 습관은?",
+        options: ["목·어깨·허리 스트레칭하기", "허리를 둥글게 말아 계속 앉아 있기", "간식만 계속 먹기", "눈을 감고 엎드려 목을 비튼 채 자는 것"],
+        answer: 0,
+        explanation: "쉬는 시간에 가볍게 스트레칭을 하면 굳어진 근육이 풀리고 혈액순환과 기분 전환에 도움이 됩니다."
+      },
+      {
+        topic: "위생 습관",
+        level: "normal",
+        type: "ox",
+        question: "실내 공기가 탁하거나 사람이 많을 때는 하루에 여러 번 창문을 열어 환기하는 것이 좋다.",
+        options: ["O", "X"],
+        answer: 0,
+        explanation: "주기적인 환기는 실내 이산화탄소와 오염 물질·감염원 농도를 낮춰 쾌적한 환경을 유지하는 데 도움이 됩니다."
+      },
+      {
+        topic: "청력 보호",
+        level: "normal",
+        type: "mc",
+        question: "이어폰으로 음악을 들을 때 귀 건강을 지키기 위해 주의해야 할 점은?",
+        options: ["주변 소음을 덮으려고 볼륨을 끝까지 올리기", "적당한 볼륨을 유지하고 너무 오래 연속으로 듣지 않기", "남의 이어폰을 귀지 묻은 채로 그대로 쓰기", "자기 전 최대 음량으로 틀어두기"],
+        answer: 1,
+        explanation: "큰 소리에 장시간 노출되면 청력이 손상될 수 있으므로 적정 볼륨을 유지하고 귀를 쉬게 해주는 것이 중요합니다."
+      },
+      {
+        topic: "심화 도전",
+        level: "challenge",
+        type: "mc",
+        question: "손 씻기를 할 때 비누 거품을 내어 최소 몇 초 이상 문지르는 것이 감염 예방에 가장 효과적일까요?",
+        options: ["5초", "10초", "30초", "3분"],
+        answer: 2,
+        explanation: "질병관리청 등 보건기관에서는 흐르는 물에 비누로 30초 이상 꼼꼼히 손을 씻을 것을 권장합니다."
+      },
+      {
+        topic: "심화 도전",
+        level: "challenge",
+        type: "ox",
+        question: "코피가 날 때는 피가 목으로 넘어가지 않도록 고개를 뒤로 젖히는 것이 올바른 응급처치다.",
+        options: ["O", "X"],
+        answer: 1,
+        explanation: "고개를 뒤로 젖히면 피가 기도로 넘어가거나 구토를 유발할 수 있습니다. 고개를 약간 앞으로 숙이고 콧방울을 지그시 눌러주는 것이 맞습니다."
+      },
+      {
+        topic: "심화 도전",
+        level: "challenge",
+        type: "mc",
+        question: "경미한 화상을 입었을 때 가장 먼저 해야 할 올바른 응급처치는 무엇일까요?",
+        options: ["얼음을 직접 피부에 대고 문지르기", "치약이나 된장을 바르기", "흐르는 시원한 물에 15~20분간 식히기", "물집을 바로 터뜨리기"],
+        answer: 2,
+        explanation: "화상 부위는 얼음이 아닌 흐르는 시원한 물로 15~20분 식혀 열기를 빼주고, 물집은 터뜨리지 않는 것이 안전합니다."
+      },
+      {
+        topic: "심화 도전",
+        level: "challenge",
+        type: "mc",
+        question: "심폐소생술(CPR)을 시행할 때 가슴 압박의 적절한 속도는 분당 몇 회일까요?",
+        options: ["분당 40~60회", "분당 60~80회", "분당 100~120회", "분당 150~180회"],
+        answer: 2,
+        explanation: "성인·청소년 심폐소생술에서는 가슴 중앙을 깊이 약 5cm로 분당 100~120회의 속도로 강하고 빠르게 압박해야 합니다."
+      },
+      {
+        topic: "심화 도전",
+        level: "challenge",
+        type: "mc",
+        question: "음식물이 기도를 완전히 막아 숨을 못 쉬고 말도 못 하는 사람에게 시행하는 응급처치법은 무엇일까요?",
+        options: ["등 두드리기만 계속하며 물 먹이기", "하임리히법(복부 밀어내기)", "발을 높게 들어 올려 흔들기", "입에 손가락을 깊숙이 넣어 억지로 빼내기"],
+        answer: 1,
+        explanation: "기도가 완전히 폐쇄되어 기침이나 말을 못 할 때는 즉시 119 신고를 요청하고 복부 밀어내기(하임리히법)를 시행해야 합니다."
+      },
+      {
+        topic: "심화 도전",
+        level: "challenge",
+        type: "ox",
+        question: "항생제는 감기를 일으키는 바이러스를 직접 없애는 데 효과가 있으므로 감기에 걸릴 때마다 꼭 먹어야 한다.",
+        options: ["O", "X"],
+        answer: 1,
+        explanation: "항생제는 세균(박테리아) 감염을 치료하는 약이며 바이러스성 일반 감기에는 효과가 없습니다. 불필요한 복용은 내성을 키울 수 있습니다."
+      },
+      {
+        topic: "심화 도전",
+        level: "challenge",
+        type: "mc",
+        question: "국내 식품의약품안전처 기준, 청소년(만 19세 이하)의 하루 최대 카페인 섭취 권고량은 체중 1kg당 얼마 이하일까요?",
+        options: ["0.5mg", "2.5mg", "10mg", "20mg"],
+        answer: 1,
+        explanation: "어린이·청소년의 하루 카페인 최대 일일섭취권고량은 체중 1kg당 2.5mg 이하입니다. 예를 들어 60kg이라면 하루 150mg 이하를 권장합니다."
+      }
+    ];
+
+    let questionBank = JSON.parse(JSON.stringify(defaultQuestionBank));
+
+    function updateQuestionCountUI() {
+      const count = questionBank.length;
+      const badge = document.getElementById("total-q-badge");
+      if (badge) badge.textContent = `총 ${count}문제 중 무작위 출제`;
+      const tabBadge = document.getElementById("admin-q-count-badge");
+      if (tabBadge) tabBadge.textContent = String(count);
+      const listCount = document.getElementById("admin-q-list-count");
+      if (listCount) listCount.textContent = String(count);
+    }
+
+    function saveQuestionsLocal(list) {
+      try {
+        localStorage.setItem(QUESTIONS_STORAGE_KEY, JSON.stringify(list));
+      } catch (err) {
+        console.error("로컬 문제 저장 실패:", err);
+      }
+    }
+
+    function loadQuestionsLocal() {
+      try {
+        const raw = localStorage.getItem(QUESTIONS_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      } catch (err) {
+        console.error("로컬 문제 로드 실패:", err);
+      }
+      return null;
+    }
+
+    async function persistQuestionsRealtime(nextList) {
+      questionBank = nextList;
+      saveQuestionsLocal(questionBank);
+      updateQuestionCountUI();
+      renderAdminQuestionList();
+
+      if (isCloudReady) {
+        try {
+          await setDoc(getQuestionsDocRef(), {
+            items: questionBank,
+            updatedAtMs: Date.now(),
+            updatedAt: serverTimestamp()
+          });
+        } catch (err) {
+          console.error("클라우드 문제 저장 실패(로컬 반영 유지):", err);
+        }
+      }
+    }
+
+    async function initQuestionsRealtimeSync() {
+      const localList = loadQuestionsLocal();
+      if (localList) {
+        questionBank = localList;
+      }
+      updateQuestionCountUI();
+      renderAdminQuestionList();
+
+      if (unsubscribeQuestions) {
+        unsubscribeQuestions();
+        unsubscribeQuestions = null;
+      }
+
+      if (isCloudReady) {
+        try {
+          const snap = await getDoc(getQuestionsDocRef());
+          if (!snap.exists()) {
+            await setDoc(getQuestionsDocRef(), {
+              items: questionBank,
+              updatedAtMs: Date.now(),
+              updatedAt: serverTimestamp()
+            });
+          }
+          unsubscribeQuestions = onSnapshot(
+            getQuestionsDocRef(),
+            (docSnap) => {
+              if (docSnap.exists() && Array.isArray(docSnap.data().items) && docSnap.data().items.length > 0) {
+                questionBank = docSnap.data().items;
+                saveQuestionsLocal(questionBank);
+                updateQuestionCountUI();
+                renderAdminQuestionList();
+              }
+            },
+            (err) => {
+              console.error("문제 실시간 구독 오류:", err);
+            }
+          );
+        } catch (err) {
+          console.error("문제 실시간 동기화 초기화 실패:", err);
+        }
+      }
+    }
+
+    function renderAdminQuestionList() {
+      const container = document.getElementById("admin-question-list");
+      if (!container) return;
+      updateQuestionCountUI();
+
+      if (!questionBank.length) {
+        container.innerHTML = `<div class="p-6 text-center text-sm text-slate-500 bg-slate-50 rounded-2xl border border-slate-200">등록된 문제가 없습니다. 새 문제를 추가해 주세요.</div>`;
+        return;
+      }
+
+      container.innerHTML = questionBank
+        .map((q, idx) => {
+          const levelBadge =
+            q.level === "challenge"
+              ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">🔥 심화 도전</span>`
+              : `<span class="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">기본</span>`;
+          const typeLabel = q.type === "ox" ? "OX" : "4지선다";
+          const opts = Array.isArray(q.options) ? q.options : [];
+          const ansText = opts[q.answer] ?? "-";
+
+          return `
+            <div class="p-3.5 sm:p-4 rounded-2xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                  <span class="text-xs font-extrabold text-slate-500">#${idx + 1}</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">${escapeHtml(q.topic || "건강 상식")}</span>
+                  ${levelBadge}
+                  <span class="text-xs font-semibold text-slate-500">${typeLabel}</span>
+                </div>
+                <div class="text-sm font-extrabold text-slate-900 break-keep">${escapeHtml(q.question)}</div>
+                <div class="text-xs text-emerald-700 font-bold mt-1">정답: ${escapeHtml(ansText)}</div>
+              </div>
+              <button
+                type="button"
+                data-q-index="${idx}"
+                class="q-delete-btn shrink-0 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 font-bold text-xs transition cursor-pointer"
+              >
+                🗑️ 삭제
+              </button>
+            </div>
+          `;
+        })
+        .join("");
+
+      container.querySelectorAll(".q-delete-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const targetIdx = Number(btn.dataset.qIndex);
+          if (Number.isNaN(targetIdx) || targetIdx < 0 || targetIdx >= questionBank.length) return;
+          const nextList = questionBank.filter((_, i) => i !== targetIdx);
+          await persistQuestionsRealtime(nextList);
+        });
+      });
+    }
+
+    // 새 문제 추가 폼 제어
+    const newQTypeSelect = document.getElementById("new-q-type");
+    const newQMcInputs = document.getElementById("new-q-mc-inputs");
+    const newQAnswerSelect = document.getElementById("new-q-answer");
+    const newQError = document.getElementById("new-q-error");
+
+    function syncNewQuestionAnswerOptions() {
+      const isOx = newQTypeSelect.value === "ox";
+      newQMcInputs.classList.toggle("hidden", isOx);
+      newQAnswerSelect.innerHTML = isOx
+        ? `<option value="0">O</option><option value="1">X</option>`
+        : `<option value="0">보기 1</option><option value="1">보기 2</option><option value="2">보기 3</option><option value="3">보기 4</option>`;
+    }
+
+    newQTypeSelect.addEventListener("change", syncNewQuestionAnswerOptions);
+
+    document.getElementById("new-q-add-btn").addEventListener("click", async () => {
+      const topic = document.getElementById("new-q-topic").value.trim() || "건강 상식";
+      const level = document.getElementById("new-q-level").value;
+      const type = newQTypeSelect.value;
+      const question = document.getElementById("new-q-text").value.trim();
+      const explanation = document.getElementById("new-q-exp").value.trim() || "올바른 건강 습관을 실천해 보세요.";
+      const answer = Number(newQAnswerSelect.value);
+
+      if (!question) {
+        newQError.textContent = "질문 내용을 입력해 주세요.";
+        newQError.classList.remove("hidden");
+        return;
+      }
+
+      let options;
+      if (type === "ox") {
+        options = ["O", "X"];
+      } else {
+        options = [0, 1, 2, 3].map((i) => document.getElementById(`new-q-opt-${i}`).value.trim());
+        if (options.some((opt) => !opt)) {
+          newQError.textContent = "4지선다 보기를 모두 입력해 주세요.";
+          newQError.classList.remove("hidden");
+          return;
+        }
+      }
+
+      newQError.classList.add("hidden");
+      const nextList = [
+        ...questionBank,
+        { topic, level, type, question, options, answer, explanation }
+      ];
+      await persistQuestionsRealtime(nextList);
+
+      document.getElementById("new-q-text").value = "";
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`new-q-opt-${i}`).value = "";
+      }
+      document.getElementById("new-q-exp").value = "";
+    });
+
+    document.getElementById("q-restore-default-btn").addEventListener("click", async () => {
+      await persistQuestionsRealtime(JSON.parse(JSON.stringify(defaultQuestionBank)));
+    });
+
+    // 관리자 탭 전환
+    const tabRecordsBtn = document.getElementById("admin-tab-records-btn");
+    const tabQuestionsBtn = document.getElementById("admin-tab-questions-btn");
+    const panelRecords = document.getElementById("admin-panel-records");
+    const panelQuestions = document.getElementById("admin-panel-questions");
+
+    function switchAdminTab(tabName) {
+      const isRecords = tabName === "records";
+      panelRecords.classList.toggle("hidden", !isRecords);
+      panelQuestions.classList.toggle("hidden", isRecords);
+
+      tabRecordsBtn.className = isRecords
+        ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-600 text-white transition cursor-pointer"
+        : "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+
+      tabQuestionsBtn.className = !isRecords
+        ? "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-600 text-white transition cursor-pointer"
+        : "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer";
+
+      if (!isRecords) {
+        renderAdminQuestionList();
+      }
+    }
+
+    tabRecordsBtn.addEventListener("click", () => switchAdminTab("records"));
+    tabQuestionsBtn.addEventListener("click", () => switchAdminTab("questions"));
+
+    let currentQuiz = [];
+    let currentIndex = 0;
+    let score = 0;
+    let userAnswers = [];
+    let playerGrade = "1학년";
+    let playerClass = "1반";
+    let playerName = "익명";
+    let quizStartTimeMs = 0;
+    let timerIntervalId = null;
+    let lastDurationSeconds = 0;
+    let lastDurationText = "0초";
+
+    function formatClock(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds));
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function formatDurationKo(totalSeconds) {
+      const sec = Math.max(0, Math.floor(totalSeconds));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      if (m === 0) return `${s}초`;
+      return `${m}분 ${s}초`;
+    }
+
+    function stopQuizTimer() {
+      if (timerIntervalId !== null) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+    }
+
+    function startQuizTimer() {
+      stopQuizTimer();
+      quizStartTimeMs = Date.now();
+      const timerEl = document.getElementById("timer-live");
+      if (timerEl) timerEl.textContent = "⏱️ 00:00";
+      timerIntervalId = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - quizStartTimeMs) / 1000);
+        if (timerEl) timerEl.textContent = `⏱️ ${formatClock(elapsed)}`;
+      }, 250);
+    }
+
+    const screens = {
+      start: document.getElementById("start-screen"),
+      quiz: document.getElementById("quiz-screen"),
+      result: document.getElementById("result-screen"),
+      adminLogin: document.getElementById("admin-login-screen"),
+      adminDashboard: document.getElementById("admin-dashboard-screen")
+    };
+
+    const adminPwInput = document.getElementById("admin-pw-input");
+    const adminErrorMsg = document.getElementById("admin-error-msg");
+    const resetModal = document.getElementById("reset-modal");
+    const resetPwInput = document.getElementById("reset-pw-input");
+    const resetErrorMsg = document.getElementById("reset-error-msg");
+    const resetConfirmBtn = document.getElementById("reset-confirm-btn");
+
+    function showScreen(key) {
+      Object.values(screens).forEach((el) => el.classList.add("hidden"));
+      screens[key].classList.remove("hidden");
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickQuestions() {
+      const normals = shuffle(questionBank.filter((q) => q.level === "normal"));
+      const challenges = shuffle(questionBank.filter((q) => q.level === "challenge"));
+      const selected = [
+        ...normals.slice(0, 2),
+        ...challenges.slice(0, 2)
+      ];
+      if (selected.length < 5) {
+        const usedSet = new Set(selected);
+        const rest = shuffle(questionBank.filter((q) => !usedSet.has(q)));
+        selected.push(...rest.slice(0, 5 - selected.length));
+      }
+      return shuffle(selected);
+    }
+
+    function getParticipantLabel() {
+      return `${playerGrade} ${playerClass} · ${playerName}`;
+    }
+
+    function startQuiz() {
+      try {
+        if (!Array.isArray(questionBank) || questionBank.length === 0) {
+          console.warn("출제할 문제가 없습니다.");
+          return;
+        }
+        playerGrade = document.getElementById("participant-grade").value;
+        playerClass = document.getElementById("participant-class").value;
+        const rawName = document.getElementById("participant-name").value.trim();
+        playerName = rawName || "익명";
+
+        currentQuiz = pickQuestions();
+        currentIndex = 0;
+        score = 0;
+        userAnswers = [];
+
+        document.getElementById("player-badge").textContent = getParticipantLabel();
+        showScreen("quiz");
+        startQuizTimer();
+        renderQuestion();
+      } catch (err) {
+        console.error("퀴즈 시작 오류:", err);
+      }
+    }
+
+    function renderQuestion() {
+      const q = currentQuiz[currentIndex];
+      if (!q) return;
+      document.getElementById("progress-text").textContent = `문제 ${currentIndex + 1} / ${currentQuiz.length}`;
+      document.getElementById("score-live").textContent = `맞힌 개수: ${score} / ${currentQuiz.length}`;
+      document.getElementById("progress-bar").style.width = `${((currentIndex + 1) / currentQuiz.length) * 100}%`;
+      document.getElementById("q-topic").textContent = q.topic || "건강 상식";
+
+      const levelBadge = document.getElementById("q-level");
+      if (q.level === "challenge") {
+        levelBadge.textContent = "🔥 심화 도전";
+        levelBadge.className = "bg-amber-100 text-amber-800 border border-amber-300 text-xs sm:text-sm font-extrabold px-3 py-1 rounded-full";
+      } else {
+        levelBadge.textContent = "기본";
+        levelBadge.className = "bg-slate-100 text-slate-600 text-xs sm:text-sm font-semibold px-3 py-1 rounded-full";
+      }
+
+      document.getElementById("question-text").textContent = q.question;
+
+      const optionsList = document.getElementById("options-list");
+      optionsList.innerHTML = "";
+      optionsList.className = q.type === "ox" ? "options-ox grid grid-cols-2 gap-3 sm:gap-4" : "options-mc flex flex-col gap-3";
+
+      const options = Array.isArray(q.options) && q.options.length > 0 ? q.options : ["O", "X"];
+      options.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        if (q.type === "ox") {
+          btn.className = "py-7 sm:py-9 px-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50 font-black text-3xl sm:text-4xl text-slate-800 transition cursor-pointer";
+          btn.textContent = opt;
+        } else {
+          btn.className = "flex items-center gap-3 w-full text-left py-4 px-4 sm:px-5 rounded-2xl border-2 border-slate-200 bg-white hover:border-sky-400 hover:bg-sky-50 font-semibold text-sm sm:text-base text-slate-800 transition cursor-pointer break-keep";
+          btn.innerHTML = `<span class="shrink-0 w-7 h-7 rounded-full bg-slate-100 text-slate-600 text-xs sm:text-sm font-extrabold flex items-center justify-center">${idx + 1}</span><span>${escapeHtml(opt)}</span>`;
+        }
+        btn.addEventListener("click", () => handleAnswer(idx));
+        optionsList.appendChild(btn);
+      });
+
+      document.getElementById("score-live").textContent = `맞힌 개수: ${score} / ${currentQuiz.length}`;
+
+      const feedbackBox = document.getElementById("feedback-box");
+      feedbackBox.classList.add("hidden");
+      document.getElementById("next-btn").classList.add("hidden");
+    }
+
+    function handleAnswer(selectedIdx) {
+      const q = currentQuiz[currentIndex];
+      if (!q) return;
+      const options = Array.isArray(q.options) && q.options.length > 0 ? q.options : ["O", "X"];
+      const safeAnswerIdx = (typeof q.answer === "number" && q.answer >= 0 && q.answer < options.length) ? q.answer : 0;
+
+      const buttons = document.querySelectorAll("#options-list button");
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        btn.classList.remove("hover:border-sky-400", "hover:bg-sky-50", "cursor-pointer");
+      });
+
+      const isCorrect = selectedIdx === safeAnswerIdx;
+      if (isCorrect) score++;
+
+      userAnswers.push({
+        question: q.question,
+        selectedText: options[selectedIdx] ?? "",
+        correctText: options[safeAnswerIdx] ?? "",
+        explanation: q.explanation || "",
+        isCorrect
+      });
+
+      const styleCorrect = ["border-emerald-500", "bg-emerald-50", "text-emerald-900"];
+      const styleWrong = ["border-red-500", "bg-red-50", "text-red-900"];
+
+      if (buttons[selectedIdx]) {
+        buttons[selectedIdx].classList.remove("border-slate-200", "bg-white");
+        buttons[selectedIdx].classList.add(...(isCorrect ? styleCorrect : styleWrong));
+      }
+
+      if (!isCorrect && buttons[safeAnswerIdx]) {
+        buttons[safeAnswerIdx].classList.remove("border-slate-200", "bg-white");
+        buttons[safeAnswerIdx].classList.add(...styleCorrect);
+      }
+
+      document.getElementById("score-live").textContent = `맞힌 개수: ${score} / ${currentQuiz.length}`;
+
+      const feedbackBox = document.getElementById("feedback-box");
+      feedbackBox.classList.remove("hidden", "bg-emerald-50", "border-emerald-200", "bg-red-50", "border-red-200");
+      feedbackBox.classList.add(isCorrect ? "bg-emerald-50" : "bg-red-50", isCorrect ? "border-emerald-200" : "border-red-200");
+
+      const feedbackTitle = document.getElementById("feedback-title");
+      feedbackTitle.textContent = isCorrect ? "⭕ 정답입니다!" : "❌ 아쉽지만 오답이에요.";
+      feedbackTitle.className = `text-base sm:text-lg font-extrabold mb-1.5 ${isCorrect ? "text-emerald-800" : "text-red-800"}`;
+      document.getElementById("feedback-desc").textContent = q.explanation || "";
+
+      const nextBtn = document.getElementById("next-btn");
+      nextBtn.textContent = currentIndex === currentQuiz.length - 1 ? "결과 확인하기" : "다음 문제로";
+      nextBtn.classList.remove("hidden");
+    }
+
+    function saveRecordLocal(record) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const localList = Array.isArray(parsed) ? parsed : [];
+        localList.unshift(record);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(localList));
+      } catch (err) {
+        console.error("로컬 저장 실패:", err);
+      }
+    }
+
+    async function saveRecordToCloud(grade, classRoom, name, userScore, total, durationSeconds, durationText) {
+      const createdAtText = new Date().toLocaleString("ko-KR");
+      const statusEl = document.getElementById("save-status-text");
+      const fallbackRecord = {
+        id: `local_${Date.now()}`,
+        grade,
+        classRoom,
+        name,
+        score: userScore,
+        total,
+        durationSeconds,
+        durationText,
+        createdAtText,
+        createdAtMs: Date.now()
+      };
+
+      saveRecordLocal(fallbackRecord);
+
+      if (isCloudReady) {
+        try {
+          await addDoc(getRecordsCollectionRef(), {
+            grade,
+            classRoom,
+            name,
+            score: userScore,
+            total,
+            durationSeconds,
+            durationText,
+            createdAtText,
+            createdAtMs: Date.now(),
+            createdAt: serverTimestamp()
+          });
+          if (statusEl) statusEl.textContent = "✅ 기록이 클라우드에 안전하게 저장되었습니다.";
+          return;
+        } catch (err) {
+          console.error("클라우드 저장 실패, 로컬 백업 유지:", err);
+        }
+      }
+
+      if (statusEl) statusEl.textContent = "✅ 기록이 현재 기기에 저장되었습니다.";
+    }
+
+    async function showResult() {
+      stopQuizTimer();
+      lastDurationSeconds = Math.max(1, Math.round((Date.now() - quizStartTimeMs) / 1000));
+      lastDurationText = formatDurationKo(lastDurationSeconds);
+
+      showScreen("result");
+      const total = currentQuiz.length;
+      document.getElementById("result-score").textContent = `${getParticipantLabel()} · ${total}문제 중 ${score}문제 정답`;
+      document.getElementById("result-duration").textContent = `⏱️ 총 소요 시간: ${lastDurationText}`;
+
+      let icon = "👏";
+      let rank = "좋아요! 건강한 습관을 잘 실천하고 있어요";
+      let comment = "틀린 문제 해설을 한 번 더 확인해 보면 완벽해집니다.";
+      if (score === total) {
+        icon = "🏆";
+        rank = "완벽해요! 건강 상식 마스터";
+        comment = "일상 속 건강 상식을 아주 정확하게 알고 있어요!";
+      } else if (score <= 2) {
+        icon = "💪";
+        rank = "조금만 더 알아볼까요?";
+        comment = "해설을 확인하고 다시 도전하면 훨씬 쉽게 맞힐 수 있어요!";
+      }
+
+      document.getElementById("result-icon").textContent = icon;
+      document.getElementById("result-rank").textContent = rank;
+      document.getElementById("result-comment").textContent = comment;
+
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+      userAnswers.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = `p-4 rounded-2xl border ${item.isCorrect ? "bg-slate-50 border-slate-200" : "bg-red-50/70 border-red-200"}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="font-extrabold text-sm text-slate-900">Q${idx + 1}</span>
+            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${item.isCorrect ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}">
+              ${item.isCorrect ? "정답" : "오답"}
+            </span>
+          </div>
+          <div class="font-bold text-sm sm:text-base text-slate-900 mb-1.5 break-keep">${escapeHtml(item.question)}</div>
+          <div class="text-xs sm:text-sm text-slate-600 mb-2">
+            내 답: <strong class="${item.isCorrect ? "text-emerald-700" : "text-red-700"}">${escapeHtml(item.selectedText)}</strong>
+            / 정답: <strong class="text-slate-900">${escapeHtml(item.correctText)}</strong>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-700 leading-relaxed break-keep">${escapeHtml(item.explanation)}</div>
+        `;
+        reviewList.appendChild(card);
+      });
+
+      await saveRecordToCloud(playerGrade, playerClass, playerName, score, total, lastDurationSeconds, lastDurationText);
+    }
+
+    function renderAdminRecords(records) {
+      // 최신순 정렬 (JS 메모리 정렬)
+      const sorted = [...records].sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      cachedRecords = sorted;
+
+      const totalCount = sorted.length;
+      const avg = totalCount
+        ? (sorted.reduce((sum, r) => sum + Number(r.score || 0), 0) / totalCount).toFixed(1)
+        : "0.0";
+      const perfect = sorted.filter((r) => Number(r.score) === Number(r.total || 5)).length;
+      const timedRecords = sorted.filter((r) => typeof r.durationSeconds === "number" && r.durationSeconds >= 0);
+      const avgTimeText = timedRecords.length
+        ? formatDurationKo(
+            Math.round(timedRecords.reduce((sum, r) => sum + r.durationSeconds, 0) / timedRecords.length)
+          )
+        : "-";
+
+      document.getElementById("stat-total").textContent = `${totalCount}명`;
+      document.getElementById("stat-avg").textContent = `${avg}개`;
+      document.getElementById("stat-perfect").textContent = `${perfect}명`;
+      document.getElementById("stat-avg-time").textContent = avgTimeText;
+
+      // 점수별 분포 (0~5점)
+      const distContainer = document.getElementById("score-distribution");
+      distContainer.innerHTML = "";
+      for (let s = 5; s >= 0; s--) {
+        const count = sorted.filter((r) => Number(r.score) === s).length;
+        const pct = totalCount ? Math.round((count / totalCount) * 100) : 0;
+        const row = document.createElement("div");
+        row.className = "flex items-center gap-3 text-xs sm:text-sm";
+        row.innerHTML = `
+          <span class="w-10 font-bold text-slate-700 shrink-0">${s}점</span>
+          <div class="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-sky-500 to-teal-500 rounded-full transition-all duration-300" style="width: ${pct}%;"></div>
+          </div>
+          <span class="w-20 text-right font-semibold text-slate-600 shrink-0">${count}명 (${pct}%)</span>
+        `;
+        distContainer.appendChild(row);
+      }
+
+      // 테이블 렌더링
+      const tbody = document.getElementById("admin-table-body");
+      if (!totalCount) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">아직 제출된 기록이 없습니다.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sorted
+        .map(
+          (r, idx) => `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-3 font-semibold text-slate-500">${idx + 1}</td>
+            <td class="py-3 px-3 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(r.grade || "-")}</td>
+            <td class="py-3 px-3 font-semibold text-slate-800 whitespace-nowrap">${escapeHtml(r.classRoom || "-")}</td>
+            <td class="py-3 px-3 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(r.name || "익명")}</td>
+            <td class="py-3 px-3 font-extrabold text-sky-700 whitespace-nowrap">${r.score} / ${r.total || 5}</td>
+            <td class="py-3 px-3 font-semibold text-emerald-700 whitespace-nowrap">${escapeHtml(r.durationText || (typeof r.durationSeconds === "number" ? formatDurationKo(r.durationSeconds) : "-"))}</td>
+            <td class="py-3 px-3 text-slate-500 whitespace-nowrap">${escapeHtml(r.createdAtText || "-")}</td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function stopAdminRealtimeSync() {
+      if (typeof unsubscribeAdmin === "function") {
+        unsubscribeAdmin();
+        unsubscribeAdmin = null;
+      }
+    }
+
+    function startAdminRealtimeSync() {
+      stopAdminRealtimeSync();
+      updateSyncBadge();
+
+      if (isCloudReady) {
+        unsubscribeAdmin = onSnapshot(
+          getRecordsCollectionRef(),
+          (snapshot) => {
+            const list = snapshot.docs.map((d) => ({
+              id: d.id,
+              ...d.data()
+            }));
+            renderAdminRecords(list);
+          },
+          (err) => {
+            console.error("실시간 동기화 오류:", err);
+            manualRefreshAdmin();
+          }
+        );
+      } else {
+        manualRefreshAdmin();
+      }
+    }
+
+    async function manualRefreshAdmin() {
+      if (isCloudReady) {
+        try {
+          const snap = await getDocs(getRecordsCollectionRef());
+          const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+          renderAdminRecords(list);
+          return;
+        } catch (err) {
+          console.error("새로고침 오류:", err);
+        }
+      }
+      const localList = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      renderAdminRecords(localList);
+    }
+
+    function exportRecordsToExcel() {
+      const today = new Date();
+      const dateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+      const rows = cachedRecords.map((r, idx) => ({
+        번호: idx + 1,
+        학년: r.grade || "-",
+        반: r.classRoom || "-",
+        이름: r.name || "익명",
+        점수: Number(r.score || 0),
+        만점: Number(r.total || 5),
+        "소요 시간": r.durationText || (typeof r.durationSeconds === "number" ? formatDurationKo(r.durationSeconds) : "-"),
+        "제출 시간": r.createdAtText || "-"
+      }));
+
+      // SheetJS (.xlsx) 우선 사용
+      if (typeof XLSX !== "undefined") {
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "은행고등학교_건강퀴즈_기록");
+        XLSX.writeFile(wb, `은행고등학교_건강퀴즈_기록_${dateStr}.xlsx`);
+        return;
+      }
+
+      // 폴백: UTF-8 BOM CSV 다운로드
+      const headers = ["번호", "학년", "반", "이름", "점수", "만점", "소요 시간", "제출 시간"];
+      const csvLines = [
+        headers.join(","),
+        ...rows.map((row) =>
+          headers
+            .map((h) => `"${String(row[h]).replace(/"/g, '""')}"`)
+            .join(",")
+        )
+      ];
+      const blob = new Blob(["\uFEFF" + csvLines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `은행고등학교_건강퀴즈_기록_${dateStr}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function openResetModal() {
+      resetPwInput.value = "";
+      resetErrorMsg.classList.add("hidden");
+      resetModal.classList.remove("hidden");
+      setTimeout(() => resetPwInput.focus(), 100);
+    }
+
+    function closeResetModal() {
+      resetModal.classList.add("hidden");
+    }
+
+    async function handleResetRecords() {
+      if (resetPwInput.value.trim() !== ADMIN_PASSWORD) {
+        resetErrorMsg.classList.remove("hidden");
+        resetPwInput.value = "";
+        resetPwInput.focus();
+        return;
+      }
+
+      resetConfirmBtn.disabled = true;
+      resetConfirmBtn.textContent = "삭제 중...";
+
+      try {
+        if (isCloudReady) {
+          const snap = await getDocs(getRecordsCollectionRef());
+          const deletePromises = snap.docs.map((d) =>
+            deleteDoc(doc(db, "artifacts", appId, "public", "data", "quiz_records", d.id))
+          );
+          await Promise.all(deletePromises);
+        }
+        localStorage.removeItem(STORAGE_KEY);
+        renderAdminRecords([]);
+        closeResetModal();
+      } catch (err) {
+        console.error("기록 초기화 실패:", err);
+      } finally {
+        resetConfirmBtn.disabled = false;
+        resetConfirmBtn.textContent = "영구 삭제";
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // 이벤트 연결
+    document.getElementById("start-btn").addEventListener("click", startQuiz);
+    document.getElementById("restart-btn").addEventListener("click", () => showScreen("start"));
+    document.getElementById("next-btn").addEventListener("click", () => {
+      if (currentIndex < currentQuiz.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    document.getElementById("admin-open-btn").addEventListener("click", () => {
+      stopQuizTimer();
+      adminPwInput.value = "";
+      adminErrorMsg.classList.add("hidden");
+      showScreen("adminLogin");
+      setTimeout(() => adminPwInput.focus(), 100);
+    });
+
+    document.getElementById("admin-login-cancel").addEventListener("click", () => showScreen("start"));
+    document.getElementById("admin-back-btn").addEventListener("click", () => {
+      stopAdminRealtimeSync();
+      showScreen("start");
+    });
+
+    function handleAdminLogin() {
+      if (adminPwInput.value.trim() === ADMIN_PASSWORD) {
+        adminErrorMsg.classList.add("hidden");
+        showScreen("adminDashboard");
+        switchAdminTab("records");
+        startAdminRealtimeSync();
+      } else {
+        adminErrorMsg.classList.remove("hidden");
+        adminPwInput.value = "";
+        adminPwInput.focus();
+      }
+    }
+
+    document.getElementById("admin-login-submit").addEventListener("click", handleAdminLogin);
+    adminPwInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleAdminLogin();
+    });
+
+    document.getElementById("admin-refresh-btn").addEventListener("click", manualRefreshAdmin);
+    document.getElementById("admin-export-btn").addEventListener("click", exportRecordsToExcel);
+    document.getElementById("admin-reset-open-btn").addEventListener("click", openResetModal);
+    document.getElementById("reset-cancel-btn").addEventListener("click", closeResetModal);
+    resetConfirmBtn.addEventListener("click", handleResetRecords);
+    resetPwInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleResetRecords();
+    });
+
+    window.addEventListener("load", () => {
+      updateQuestionCountUI();
+      initCloudDatabase();
+    });
+  </script>
+</body>
+</html>
